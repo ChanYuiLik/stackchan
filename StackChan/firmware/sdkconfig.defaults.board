@@ -1,0 +1,22 @@
+# StackChan hardware (M5Stack CoreS3 body)
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_BOARD_TYPE_M5STACK_STACK_CHAN=y
+
+# CoreS3 PSRAM is quad, not octal (wrong mode → boot loop in mspi_init)
+CONFIG_SPIRAM_MODE_QUAD=y
+
+# Use StackChan repo partition table (not xiaozhi-esp32/partitions/v2/)
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# StackChan launcher UI fonts (xiaozhi defaults only enable 14)
+CONFIG_LV_FONT_MONTSERRAT_16=y
+CONFIG_LV_FONT_MONTSERRAT_20=y
+CONFIG_LV_FONT_MONTSERRAT_24=y
+
+# StackChan setup UI (xiaozhi defaults disable these to save flash)
+CONFIG_LV_USE_CHART=y
+CONFIG_LV_USE_QRCODE=y
+
+# StackChan BLE peripheral (mobile app / motion control)
+CONFIG_BT_ENABLED=y
+CONFIG_BT_NIMBLE_ENABLED=y

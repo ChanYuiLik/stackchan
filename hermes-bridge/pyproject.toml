@@ -1,0 +1,35 @@
+[project]
+name = "stackchan-hermes-bridge"
+version = "0.1.0"
+description = "Xiaozhi-compatible voice bridge from Stack-chan to Hermes agent"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "aiohttp>=3.9.0",
+  "edge-tts>=6.1.0",
+  "opuslib>=3.0.1",
+  "pydantic-settings>=2.0.0",
+  "python-dotenv>=1.0.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0.0", "pytest-asyncio>=0.23.0"]
+hand-tracker = [
+  "opencv-python>=4.8.0",
+  "mediapipe>=0.10.0",
+  "requests>=2.31.0",
+]
+
+[project.scripts]
+stackchan-hermes-bridge = "stackchan_hermes_bridge.__main__:main"
+stackchan-mcp-server = "stackchan_hermes_bridge.mcp_stdio:main"
+stackchan-hand-track = "hand_tracker.track_hands:main"
+verify-hermes = "stackchan_hermes_bridge.verify:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["stackchan_hermes_bridge*", "hand_tracker*"]

@@ -1,0 +1,17 @@
+# Add to ~/.hermes/config.yaml under mcp_servers:
+#
+# Requires stackchan-hermes-bridge running and StackChan connected.
+#
+# mcp_servers:
+#   stackchan:
+#     command: stackchan-mcp-server
+#     env:
+#       STACKCHAN_BRIDGE_URL: http://127.0.0.1:8765
+#       STACKCHAN_BRIDGE_KEY: stackchan-hermes-dev
+
+mcp_servers:
+  stackchan:
+    command: stackchan-mcp-server
+    env:
+      STACKCHAN_BRIDGE_URL: http://127.0.0.1:8765
+      STACKCHAN_BRIDGE_KEY: stackchan-hermes-dev

@@ -1,0 +1,19 @@
+/*
+ * Copy to m5_rsa_keys.h and paste PEM keys from the StackChan mobile app
+ * (lib/util/value_constant.dart in a release build) or your StackChan server config.
+ *
+ *   cp m5_rsa_keys.h.example m5_rsa_keys.h
+ */
+#pragma once
+
+// Encrypt WebSocket Authorization (server decrypts with rsa.server.private).
+static constexpr const char kM5ServerPublicKeyPem[] = R"(-----BEGIN PUBLIC KEY-----
+REPLACE_WITH_SERVER_PUBLIC_KEY
+-----END PUBLIC KEY-----
+)";
+
+// Encrypt BLE handshake notifyState type 4 (app decrypts with stackChanBluePrivateKey).
+static constexpr const char kM5BlePublicKeyPem[] = R"(-----BEGIN PUBLIC KEY-----
+REPLACE_WITH_BLE_PUBLIC_KEY
+-----END PUBLIC KEY-----
+)";

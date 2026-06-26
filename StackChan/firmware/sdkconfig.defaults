@@ -1,0 +1,6 @@
+# Deprecated single file — defaults are merged via CMakeLists.txt SDKCONFIG_DEFAULTS:
+#   xiaozhi-esp32/sdkconfig.defaults
+#   sdkconfig.defaults.board
+#   overlays/hermes/sdkconfig.defaults.hermes
+#
+# Edit Hermes host/IP in overlays/hermes/sdkconfig.defaults.hermes

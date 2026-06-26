@@ -1,0 +1,17 @@
+.DS_Store
+*.pyc
+__pycache__/
+
+# Hermes bridge secrets / venv
+hermes-bridge/.env
+hermes-bridge/.venv/
+hermes-bridge/*.egg-info/
+hermes-bridge/.pytest_cache/
+
+# M5 cloud RSA keys (device-specific)
+StackChan/firmware/overlays/hermes/m5_rsa_keys.h
+
+# ESP-IDF build artifacts (if present)
+StackChan/firmware/build/
+StackChan/firmware/sdkconfig
+StackChan/firmware/sdkconfig.old

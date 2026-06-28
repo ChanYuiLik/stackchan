@@ -63,8 +63,7 @@ std::optional<std::string> encrypt_oaep_sha256_base64(std::string_view pem_publi
         size_t olen = 0;
 
         ret = mbedtls_pk_encrypt(&pk, reinterpret_cast<const unsigned char*>(plaintext.data()), plaintext.size(),
-                                 cipher.data(), &olen, cipher.size(), mbedtls_ctr_drbg_random, &ctr_drbg,
-                                 MBEDTLS_RSA_PKCS_V21, MBEDTLS_MD_SHA256);
+                                 cipher.data(), &olen, cipher.size(), mbedtls_ctr_drbg_random, &ctr_drbg);
         if (ret != 0) {
             ESP_LOGE(kTag, "pk_encrypt failed: -0x%04x", -ret);
             goto cleanup;

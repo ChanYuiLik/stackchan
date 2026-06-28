@@ -61,10 +61,11 @@ std::string generate_auth_token()
              "m5_rsa_keys.h missing: copy overlays/hermes/m5_rsa_keys.h.example to "
              "overlays/hermes/m5_rsa_keys.h and add M5 PEM keys");
     return {};
-#elif !pem_is_configured(kM5ServerPublicKeyPem)
-    ESP_LOGE(kTag, "kM5ServerPublicKeyPem still has REPLACE_WITH placeholder in m5_rsa_keys.h");
-    return {};
 #else
+    if (!pem_is_configured(kM5ServerPublicKeyPem)) {
+        ESP_LOGE(kTag, "kM5ServerPublicKeyPem still has REPLACE_WITH placeholder in m5_rsa_keys.h");
+        return {};
+    }
     const std::string mac = factory_mac12_upper();
     const std::string random_part = random_alnum(mac.size());
     const time_t now                = time(nullptr);
@@ -86,10 +87,11 @@ std::string generate_handshake_token(std::string_view data)
 #if !STACKCHAN_HAS_M5_RSA_KEYS
     ESP_LOGE(kTag, "m5_rsa_keys.h missing; cannot encrypt BLE handshake");
     return {};
-#elif !pem_is_configured(kM5BlePublicKeyPem)
-    ESP_LOGE(kTag, "kM5BlePublicKeyPem still has REPLACE_WITH placeholder in m5_rsa_keys.h");
-    return {};
 #else
+    if (!pem_is_configured(kM5BlePublicKeyPem)) {
+        ESP_LOGE(kTag, "kM5BlePublicKeyPem still has REPLACE_WITH placeholder in m5_rsa_keys.h");
+        return {};
+    }
     const std::string mac   = factory_mac12_upper();
     const std::string plain = mac + std::string(data);
 

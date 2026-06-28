@@ -60,6 +60,7 @@ class BlueUtil {
   Function(List<BlueDeviceInfo>)? blufDevicesMonitoring;
   Function(BluetoothAdapterState)? centralManagerDidUpdateState;
   Function(BluetoothDevice, BluetoothCharacteristic)? characteristicCallback;
+  Function(BluetoothDevice)? characteristicDiscoveryCompleteCallback;
   Function(BluetoothDevice, bool)? connectionStateChanged;
   Function(List<int>)? wifiSetCharacteristicCall;
 
@@ -474,16 +475,17 @@ class BlueUtil {
                 return;
       }
                   
-      //CallSystemmethoddiscoverservice
-      final services = await peripheral.discoverServices(timeout: 35);
+      // Pairing mode: only discover the config service (skip GAP/GATT/battery read-only chars)
+      final services = await peripheral.discoverServices(
+        timeout: 35,
+        withServices: blueMode == 3 ? [Guid(targetServiceUUID)] : const [],
+      );
 
-            for (var s in services) {
-              }
-
-      //iteratediscoverfeature
       for (var service in services) {
         await _discoverCharacteristics(peripheral, service);
       }
+
+      characteristicDiscoveryCompleteCallback?.call(peripheral);
     } catch (e, stack) {
       //Add stack print trace
                                         }
@@ -509,7 +511,7 @@ class BlueUtil {
     BluetoothDevice peripheral,
     BluetoothCharacteristic characteristic,
   ) async {
-    final uuid = characteristic.uuid.toString();
+    final uuid = characteristic.uuid.toString().toLowerCase();
 
     const List<String> needNotifyUuids = [wifiSetCharacteristicUUID];
 
@@ -538,7 +540,7 @@ class BlueUtil {
   }
 
   void _saveCharacteristicReference(BluetoothCharacteristic characteristic) {
-    final uuid = characteristic.uuid.toString();
+    final uuid = characteristic.uuid.toString().toLowerCase();
     switch (uuid) {
       case headCharacteristicUUID:
         writeHeadCharacteristic = characteristic;

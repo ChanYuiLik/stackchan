@@ -68,6 +68,7 @@ class _SelectBlueDeviceState extends State<SelectBlueDevice> {
     _connectTimer?.cancel();
     _verifyTimer?.cancel();
     BlueUtil.shared.characteristicCallback = null;
+    BlueUtil.shared.characteristicDiscoveryCompleteCallback = null;
     BlueUtil.shared.wifiSetCharacteristicCall = null;
     BlueUtil.shared.onReconnectSuccess = null;
     connectDeviceId.value = "";
@@ -105,43 +106,52 @@ class _SelectBlueDeviceState extends State<SelectBlueDevice> {
   }
 
   void _registerBlueCallbacks() {
+    BlueUtil.shared.characteristicDiscoveryCompleteCallback = (device) {
+      if (isSuccess || BlueUtil.shared.writeWifiSetCharacteristic != null) {
+        return;
+      }
+      if (mounted) {
+        AppState.shared.showToast("Device configuration feature not found.");
+      }
+      _resetConnectState();
+    };
+
     BlueUtil.shared.characteristicCallback = (device, characteristic) async {
       final properties = characteristic.properties;
       final canWrite = properties.write || properties.writeWithoutResponse;
-      if (canWrite) {
-        final uuid = characteristic.uuid.toString();
-        if (uuid == BlueUtil.wifiSetCharacteristicUUID) {
-          BlueUtil.shared.writeWifiSetCharacteristic = characteristic;
-          if (Platform.isAndroid) {
-            await device
-                .requestMtu(512)
-                .then((mtu) {
-                                  })
-                .catchError((e) {
-                                    if (mounted) {
-                    AppState.shared.showToast(
-                      "Failed to set MTU. Device may not work properly.",
-                    );
-                  }
-                });
-          }
-          //enablefeatureValuenotify
-          try {
-            await characteristic.setNotifyValue(true);
-                        startVerificationEquipment(characteristic);
-          } catch (e) {
-                        _resetConnectState();
-            if (mounted) {
-              AppState.shared.showToast(
-                "Failed to enable device notification.",
-              );
-            }
-          }
-          return;
-        }
+      if (!canWrite) {
+        // GAP/GATT/battery read-only chars — ignore (App Store app showed false errors here)
+        return;
       }
-            if (mounted) {
-        AppState.shared.showToast("Device configuration feature not found.");
+
+      final uuid = characteristic.uuid.toString().toLowerCase();
+      if (uuid != BlueUtil.wifiSetCharacteristicUUID.toLowerCase()) {
+        return;
+      }
+
+      BlueUtil.shared.writeWifiSetCharacteristic = characteristic;
+      if (Platform.isAndroid) {
+        await device
+            .requestMtu(512)
+            .then((mtu) {})
+            .catchError((e) {
+              if (mounted) {
+                AppState.shared.showToast(
+                  "Failed to set MTU. Device may not work properly.",
+                );
+              }
+            });
+      }
+      try {
+        await characteristic.setNotifyValue(true);
+        startVerificationEquipment(characteristic);
+      } catch (e) {
+        _resetConnectState();
+        if (mounted) {
+          AppState.shared.showToast(
+            "Failed to enable device notification.",
+          );
+        }
       }
     };
     BlueUtil.shared.wifiSetCharacteristicCall = (data) async {

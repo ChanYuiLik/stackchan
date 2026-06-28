@@ -21,14 +21,18 @@ set(STACK_CHAN_INCLUDE_DIRS
 )
 list(APPEND STACK_CHAN_SOURCES main.cpp)
 
+# M5 RSA auth is required for StackChan World app BLE binding (not Hermes-specific).
+list(APPEND STACK_CHAN_SOURCES
+    "../overlays/hermes/secret_logic_m5_auth.cpp"
+    "hal/utils/secret_logic/rsa_crypto.cpp"
+)
+list(APPEND STACK_CHAN_INCLUDE_DIRS "../overlays/hermes")
+
 if(CONFIG_STACKCHAN_HERMES_OVERLAY)
-    list(APPEND STACK_CHAN_SOURCES
-        "../overlays/hermes/secret_logic_hermes.cpp"
-        "../overlays/hermes/secret_logic_m5_auth.cpp"
-        "hal/utils/secret_logic/rsa_crypto.cpp"
-    )
-    list(APPEND STACK_CHAN_INCLUDE_DIRS "../overlays/hermes")
-    message(STATUS "StackChan Hermes overlay enabled (M5 RSA auth)")
+    list(APPEND STACK_CHAN_SOURCES "../overlays/hermes/secret_logic_hermes.cpp")
+    message(STATUS "StackChan Hermes overlay enabled")
+else()
+    message(STATUS "StackChan stock build (M5 RSA auth, Hermes overlay off)")
 endif()
 
 # Define source files

@@ -78,63 +78,94 @@ static int stackchan_svc_access(uint16_t conn_handle, uint16_t attr_handle, stru
 
 static int battery_svc_access(uint16_t conn_handle, uint16_t attr_handle, struct ble_gatt_access_ctxt *ctxt, void *arg);
 
-static struct ble_gatt_svc_def gatt_svr_svcs[] = {
+/* Full service (dance / remote control): motion + avatar + config + rgb */
+static struct ble_gatt_chr_def stackchan_full_chrs[] = {
     {
-        /*** Stack-Chan Service ***/
-        .type = BLE_GATT_SVC_TYPE_PRIMARY,
-        .uuid = &stackchan_svc_uuid.u,
-        .characteristics =
-            (struct ble_gatt_chr_def[]){{
-                                            /* Motion Characteristic - Read/Write/Notify */
-                                            .uuid      = &stackchan_chr_motion_uuid.u,
-                                            .access_cb = stackchan_svc_access,
-                                            .flags = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_WRITE | BLE_GATT_CHR_F_NOTIFY,
-                                            .val_handle = &stackchan_motion_handle,
-                                        },
-                                        {
-                                            /* Avatar Characteristic - Read/Write/Notify */
-                                            .uuid      = &stackchan_chr_avatar_uuid.u,
-                                            .access_cb = stackchan_svc_access,
-                                            .flags = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_WRITE | BLE_GATT_CHR_F_NOTIFY,
-                                            .val_handle = &stackchan_avatar_handle,
-                                        },
-                                        {
-                                            /* Config Characteristic - Read/Write/Notify */
-                                            .uuid      = &stackchan_chr_config_uuid.u,
-                                            .access_cb = stackchan_svc_access,
-                                            .flags = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_WRITE | BLE_GATT_CHR_F_NOTIFY,
-                                            .val_handle = &stackchan_config_handle,
-                                        },
-                                        {
-                                            /* RGB Characteristic - Read/Write/Notify */
-                                            .uuid      = &stackchan_chr_rgb_uuid.u,
-                                            .access_cb = stackchan_svc_access,
-                                            .flags = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_WRITE | BLE_GATT_CHR_F_NOTIFY,
-                                            .val_handle = &stackchan_rgb_handle,
-                                        },
-                                        {
-                                            0, /* No more characteristics */
-                                        }},
+        /* Motion Characteristic - Read/Write/Notify */
+        .uuid       = &stackchan_chr_motion_uuid.u,
+        .access_cb  = stackchan_svc_access,
+        .flags      = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_WRITE | BLE_GATT_CHR_F_NOTIFY,
+        .val_handle = &stackchan_motion_handle,
     },
-
     {
-        /*** Battery Service (standard 0x180F) ***/
+        /* Avatar Characteristic - Read/Write/Notify */
+        .uuid       = &stackchan_chr_avatar_uuid.u,
+        .access_cb  = stackchan_svc_access,
+        .flags      = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_WRITE | BLE_GATT_CHR_F_NOTIFY,
+        .val_handle = &stackchan_avatar_handle,
+    },
+    {
+        /* Config Characteristic - Read/Write/Notify */
+        .uuid       = &stackchan_chr_config_uuid.u,
+        .access_cb  = stackchan_svc_access,
+        .flags      = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_WRITE | BLE_GATT_CHR_F_NOTIFY,
+        .val_handle = &stackchan_config_handle,
+    },
+    {
+        /* RGB Characteristic - Read/Write/Notify */
+        .uuid       = &stackchan_chr_rgb_uuid.u,
+        .access_cb  = stackchan_svc_access,
+        .flags      = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_WRITE | BLE_GATT_CHR_F_NOTIFY,
+        .val_handle = &stackchan_rgb_handle,
+    },
+    {
+        0, /* No more characteristics */
+    },
+};
+
+/* Pairing / app config (alt UUID): config only — StackChan World app rejects extra writable chars */
+static struct ble_gatt_chr_def stackchan_pairing_chrs[] = {
+    {
+        .uuid       = &stackchan_chr_config_uuid.u,
+        .access_cb  = stackchan_svc_access,
+        .flags      = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_WRITE | BLE_GATT_CHR_F_WRITE_NO_RSP |
+                  BLE_GATT_CHR_F_NOTIFY,
+        .val_handle = &stackchan_config_handle,
+    },
+    {
+        0,
+    },
+};
+
+static struct ble_gatt_chr_def battery_chrs[] = {
+    {
+        /* Battery Level Characteristic (standard 0x2A19) */
+        .uuid       = BLE_UUID16_DECLARE(0x2A19),
+        .access_cb  = battery_svc_access,
+        .flags      = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_NOTIFY,
+        .val_handle = &battery_level_handle,
+    },
+    {
+        0,
+    },
+};
+
+/* Pairing: Stack-Chan config service only (no battery — App Store app errors on read-only chars) */
+static struct ble_gatt_svc_def gatt_svr_svcs_pairing[] = {
+    {
+        .type            = BLE_GATT_SVC_TYPE_PRIMARY,
+        .uuid            = &stackchan_svc_uuid_alt.u,
+        .characteristics = stackchan_pairing_chrs,
+    },
+    {
+        0,
+    },
+};
+
+/* Full profile: motion/avatar/config/rgb + battery */
+static struct ble_gatt_svc_def gatt_svr_svcs_full[] = {
+    {
+        .type            = BLE_GATT_SVC_TYPE_PRIMARY,
+        .uuid            = &stackchan_svc_uuid.u,
+        .characteristics = stackchan_full_chrs,
+    },
+    {
         .type            = BLE_GATT_SVC_TYPE_PRIMARY,
         .uuid            = BLE_UUID16_DECLARE(0x180F),
-        .characteristics = (struct ble_gatt_chr_def[]){{
-                                                           /* Battery Level Characteristic (standard 0x2A19) */
-                                                           .uuid       = BLE_UUID16_DECLARE(0x2A19),
-                                                           .access_cb  = battery_svc_access,
-                                                           .flags      = BLE_GATT_CHR_F_READ | BLE_GATT_CHR_F_NOTIFY,
-                                                           .val_handle = &battery_level_handle,
-                                                       },
-                                                       {
-                                                           0, /* No more characteristics */
-                                                       }},
+        .characteristics = battery_chrs,
     },
-
     {
-        0, /* No more services. */
+        0,
     },
 };
 
@@ -340,18 +371,14 @@ int gatt_svr_init(bool use_alt_uuid)
     ble_svc_gap_init();
     ble_svc_gatt_init();
 
-    if (use_alt_uuid) {
-        gatt_svr_svcs[0].uuid = &stackchan_svc_uuid_alt.u;
-    } else {
-        gatt_svr_svcs[0].uuid = &stackchan_svc_uuid.u;
-    }
+    struct ble_gatt_svc_def *svcs = use_alt_uuid ? gatt_svr_svcs_pairing : gatt_svr_svcs_full;
 
-    rc = ble_gatts_count_cfg(gatt_svr_svcs);
+    rc = ble_gatts_count_cfg(svcs);
     if (rc != 0) {
         return rc;
     }
 
-    rc = ble_gatts_add_svcs(gatt_svr_svcs);
+    rc = ble_gatts_add_svcs(svcs);
     if (rc != 0) {
         return rc;
     }

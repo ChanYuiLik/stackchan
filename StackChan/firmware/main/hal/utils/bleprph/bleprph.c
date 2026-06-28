@@ -78,6 +78,7 @@ static uint16_t bearers;
 #endif
 
 static bool s_use_alt_uuid = false;
+static bool s_nimble_started = false;
 
 void ble_store_config_init(void);
 
@@ -639,6 +640,11 @@ void bleprph_host_task(void *param)
 void ble_prph_init(bool use_alt_uuid)
 {
     s_use_alt_uuid = use_alt_uuid;
+    if (s_nimble_started) {
+        ESP_LOGW(tag, "NimBLE already started (alt_uuid=%d), skip re-init", use_alt_uuid);
+        return;
+    }
+    s_nimble_started = true;
     int rc;
     esp_err_t ret;
 

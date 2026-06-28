@@ -1,8 +1,9 @@
-# Append or merge into sdkconfig.defaults for Hermes voice overlay.
+# Hermes overlay defaults (merged via CMakeLists.txt SDKCONFIG_DEFAULTS).
+# Set CONFIG_STACKCHAN_HERMES_OVERLAY=y and uncomment bridge/OTA keys to re-enable.
 # Replace the host with your Mac LAN IP (same as hermes-bridge BRIDGE_PUBLIC_HOST).
 
-CONFIG_STACKCHAN_HERMES_OVERLAY=y
-CONFIG_STACKCHAN_HERMES_BRIDGE_HOST="192.168.1.10"
-CONFIG_STACKCHAN_HERMES_BRIDGE_PORT=8765
-CONFIG_STACKCHAN_HERMES_BRIDGE_TOKEN="stackchan-hermes-dev"
-CONFIG_OTA_URL="http://192.168.1.10:8765/xiaozhi/ota/"
+CONFIG_STACKCHAN_HERMES_OVERLAY=n
+# CONFIG_STACKCHAN_HERMES_BRIDGE_HOST="192.168.1.36"
+# CONFIG_STACKCHAN_HERMES_BRIDGE_PORT=8765
+# CONFIG_STACKCHAN_HERMES_BRIDGE_TOKEN="stackchan-hermes-dev"
+# CONFIG_OTA_URL="http://192.168.1.36:8765/xiaozhi/ota/"

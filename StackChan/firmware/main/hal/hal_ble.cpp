@@ -271,6 +271,13 @@ private:
 
 void Hal::startAppConfigServer()
 {
+    static bool s_started = false;
+    if (s_started) {
+        mclog::tagInfo(_tag, "app config server already running");
+        return;
+    }
+    s_started = true;
+
     mclog::tagInfo(_tag, "start app config server");
 
     ble_init(true);

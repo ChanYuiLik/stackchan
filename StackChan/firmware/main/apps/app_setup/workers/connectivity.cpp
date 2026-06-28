@@ -24,6 +24,9 @@ WifiSetupWorker::WifiSetupWorker()
     _last_state  = State::None;
     _is_first_in = true;
 
+    // Start pairing BLE immediately so StackChan World can discover the device
+    GetHAL().startAppConfigServer();
+
     // Create default avatar
     auto avatar = std::make_unique<avatar::DefaultAvatar>();
     avatar->init(lv_screen_active(), &lv_font_montserrat_24);
@@ -146,8 +149,6 @@ void WifiSetupWorker::update_state()
                 // Start app config server
                 _app_config_signal_id =
                     GetHAL().onAppConfigEvent.connect([this](AppConfigEvent event) { _last_app_config_event = event; });
-
-                GetHAL().startAppConfigServer();
 
                 auto& data = _state_wait_app_connection_data;
 

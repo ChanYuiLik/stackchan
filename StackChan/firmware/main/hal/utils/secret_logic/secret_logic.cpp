@@ -9,7 +9,7 @@ namespace secret_logic {
 
 __attribute__((weak)) std::string get_server_url()
 {
-    return "http://localhost:3000";
+    return "http://47.113.125.164:12800";
 }
 
 __attribute__((weak)) std::string generate_auth_token()
